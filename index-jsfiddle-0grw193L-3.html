@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html>
+
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>pj2</title>
+
+  <style>
+    body {
+  margin: 0;
+  font-family: -apple-system;
+  background: #eef1f5;
+  display: flex;
+  justify-content: center;
+  padding-top: 40px;
+}
+
+.card {
+  width: 320px;
+  background: white;
+  padding: 20px;
+  border-radius: 15px;
+  position: relative;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  font-weight: bold;
+}
+
+.profile {
+  width: 120px;
+  height: 150px;
+  object-fit: cover;
+  border-radius: 12px;
+  display: block;
+  margin: 20px auto;
+  cursor: pointer;
+}
+
+.name {
+  font-size: 26px;
+  font-weight: 800;
+  text-align: left;
+}
+
+.info {
+  font-size: 17px;
+  margin-top: 5px;
+  text-align: left;
+  color: #333;
+}
+
+/* 스위치 */
+.switch {
+  width: 50px;
+  height: 26px;
+  background: #ddd;
+  border-radius: 20px;
+  position: absolute;
+  right: 15px;
+  top: 45%;
+  transform: translateY(-50%);
+}
+
+.circle {
+  width: 22px;
+  height: 22px;
+  background: white;
+  border-radius: 50%;
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  transition: 0.2s;
+}
+
+.switch.on {
+  background: #4caf50;
+}
+
+.switch.on .circle {
+  left: 26px;
+}
+
+/* QR */
+.qr-area {
+  position: absolute;
+  right: 15px;
+  top: 240px;
+}
+
+#qr {
+  width: 90px;
+  height: 90px;
+  display: none;
+}
+
+/* 버튼 */
+button {
+  width: 100%;
+  margin-top: 170px;
+  padding: 14px;
+  font-size: 15px;
+  background: #1e2430;
+  color: white;
+  border: none;
+  border-radius: 12px;
+}
+
+/* 타이머 */
+.bar-box {
+  height: 6px;
+  background: #ddd;
+  border-radius: 10px;
+  margin-top: 15px;
+  overflow: hidden;
+}
+
+.bar {
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, #5aa0ff, #6a5cff);
+}
+
+.time {
+  margin-top: 5px;
+  text-align: center;
+  color: #5aa0ff;
+}
+
+#file {
+  display: none;
+}
+
+  </style>
+
+  
+</head>
+<body>
+  <div class="card">
+  <div class="header">
+    <div>〈</div>
+    <div>모바일 신분증</div>
+    <div>≡</div>
+  </div>
+
+  <div class="switch" id="switch" onclick="toggleQR()">
+    <div class="circle"></div>
+  </div>
+
+  <img
+    id="profile"
+    class="profile"
+    src="https://via.placeholder.com/120x150?text=PHOTO"
+  />
+
+  <input type="file" id="file" accept="image/*" />
+
+  <div class="name">윤영민</div>
+  <div class="info">070315 - 3••••••</div>
+  <div class="info">경기도 파주시</div>
+  <div class="info">2026.01.04</div>
+  <div class="info">파주시청</div>
+
+  <!-- QR -->
+  <div class="qr-area">
+    <canvas id="qr"></canvas>
+  </div>
+
+  <button id="btn" onclick="toggleQR()">QR정보 표시</button>
+
+  <div class="bar-box">
+    <div class="bar" id="bar"></div>
+  </div>
+
+  <div class="time">남은시간 <span id="time">30</span>초</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/qrcode/build/qrcode.min.js"></script>
+
+
+  <script>
+    let qrOn = false;
+let t = 30;
+
+/* QR 생성 */
+function generateQR(){
+  QRCode.toCanvas(document.getElementById("qr"),
+    "ID-" + Date.now() + "-" + Math.random().toString(36).slice(2,8)
+  );
+}
+
+/* QR 토글 */
+function toggleQR(){
+  const qr = document.getElementById("qr");
+  const sw = document.getElementById("switch");
+  const btn = document.getElementById("btn");
+
+  qrOn = !qrOn;
+
+  if(qrOn){
+    qr.style.display = "block";
+    sw.classList.add("on");
+    btn.innerText = "상세정보 표시";
+    generateQR();
+  } else {
+    qr.style.display = "none";
+    sw.classList.remove("on");
+    btn.innerText = "QR정보 표시";
+  }
+}
+
+/* 이미지 업로드 */
+const file = document.getElementById("file");
+const profile = document.getElementById("profile");
+
+profile.onclick = () => file.click();
+
+file.onchange = (e) => {
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    profile.src = ev.target.result;
+  };
+  reader.readAsDataURL(e.target.files[0]);
+};
+
+/* 타이머 + QR 변경 */
+setInterval(() => {
+  t--;
+
+  if(t < 0){
+    t = 30;
+
+    if(qrOn){
+      generateQR(); // 🔥 30초마다 QR 변경
+    }
+  }
+
+  document.getElementById("time").innerText = t;
+  document.getElementById("bar").style.width = (t / 30 * 100) + "%";
+
+}, 1000);
+  </script>
+</body>
+</html>
